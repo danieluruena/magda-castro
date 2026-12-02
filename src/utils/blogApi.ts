@@ -26,8 +26,12 @@ const request = async <T>(path: string, signal?: AbortSignal): Promise<T> => {
   return response.json() as Promise<T>
 }
 
-export const fetchBlogArticles = (cursor: string | null, signal?: AbortSignal): Promise<BlogArticlesPage> => {
-  const params = new URLSearchParams({ limit: String(ARTICLES_PAGE_SIZE) })
+export const fetchBlogArticles = (
+  cursor: string | null,
+  signal?: AbortSignal,
+  limit = ARTICLES_PAGE_SIZE,
+): Promise<BlogArticlesPage> => {
+  const params = new URLSearchParams({ limit: String(limit) })
 
   if (cursor) {
     params.set('cursor', cursor)

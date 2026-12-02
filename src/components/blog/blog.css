@@ -37,6 +37,11 @@
   margin: 0 auto;
 }
 
+/* En el listado del blog las portadas son más altas; en el inicio usan la proporción base. */
+.blog .blog-card__media {
+  aspect-ratio: 16 / 22;
+}
+
 .blog-state {
   margin: 40px auto;
   text-align: center;
