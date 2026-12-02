@@ -80,7 +80,7 @@ src/
   App.css                   # reset, body negro, .main-container, .loading-spinner
   fonts.css                 # @font-face de las dos fuentes
   models/constants.ts       # enums con el patrón `as const` + tipo derivado (Orientation)
-  models/publishedWorks.ts  # trabajos publicados (video o imagen), del más reciente al más antiguo
+  models/publishedWorks.ts  # trabajos publicados (video o imagen), del más reciente al más antiguo (sin uso actualmente)
   utils/getBasePath.ts      # getImagePath(): antepone el CDN a cualquier asset
   utils/video.ts            # helpers de miniaturas/embeds de YouTube y videos propios
   hooks/
@@ -138,10 +138,10 @@ El prefijo `VITE_` en secretos es engañoso: en Vite solo se expone al cliente l
 - **Página nueva**: carpeta + componente con named export + `useScrollAnimation()` + `useMetaTags()` (+ `useHashScroll()` si tiene anclas) + su `.css` y `.mobile.css`; registrar la ruta lazy en `App.tsx`; actualizar header si debe aparecer en el menú.
 - **Fondos de sección**: inline style con gradiente + imagen del CDN, p. ej.
   `backgroundImage: \`linear-gradient(rgba(0,0,0,0.2), rgba(0,0,0,0.2)), url('\${getImagePath('fondo_oscuro.webp')}')\``.
-  Las secciones de galería, "sobre mí", el hero de inicio y "Últimos trabajos" usan `background-attachment: fixed` (en móvil pasa a `scroll`).
+  Las secciones de galería, "sobre mí", el hero de inicio y la de últimos artículos usan `background-attachment: fixed` (en móvil pasa a `scroll`).
 - **Animaciones de entrada**: clase `fade-in` (definida en `common.css`) + `useScrollAnimation()`; el observer añade `.visible` al 30% de intersección. No inventar otro sistema de animación.
-- **Datos de contenido**: `publishedWorks` vive en `src/models/publishedWorks.ts` porque lo consume la parrilla de inicio; el resto de arrays (`services`, `makeups`, `sculptures`, `characters`, `artisticFormats`) siguen literales dentro de su componente. No hay CMS ni capa de datos. Se usa `key={idx}` o `key={title}` según el caso.
-- **Inicio / últimos trabajos**: el hero es el video de fondo original (`vbg.webm` + `.presentation`). **Justo después del hero**, `home/latestWorks/` muestra `publishedWorks.slice(0, 4)`: el primer trabajo se renderiza a ancho completo con `variant="featured"` (media grande, etiqueta "Lo más reciente" y CTA tipo pill) y los otros tres en una parrilla compacta `auto-fit`. **El orden del array es la fuente de verdad**: al publicar algo nuevo se añade al principio. Cada entrada es un union `kind: 'video' | 'image'`: los videos cargan su póster y se reproducen al pulsar; las imágenes enlazan a la galería. Los helpers de miniaturas/embeds viven en `utils/video.ts`.
+- **Datos de contenido**: el blog llega de la API (`src/utils/blogApi.ts` + hooks `useBlogArticles` / `useLatestBlogArticles`); `publishedWorks` sigue en `src/models/publishedWorks.ts` pero ya no lo consume el inicio. El resto de arrays (`services`, `makeups`, `sculptures`, `characters`, `artisticFormats`) siguen literales dentro de su componente. No hay CMS propio ni capa de estado. Se usa `key={idx}` o `key={article.id}` según el caso.
+- **Inicio / últimos artículos**: el hero es el video de fondo original (`vbg.webm` + `.presentation`). **Justo después del hero**, `home/latestWorks/` (el nombre del archivo no cambió) pide los 4 artículos más recientes con `useLatestBlogArticles(4)` y mantiene la estructura anterior: el primero va en `.latest-works__featured` con `<BlogCard variant="featured" />` (dos columnas media/info, `min-height: 540px`, título grande, etiqueta "Lo más reciente" y CTA tipo pill) y los otros tres en la parrilla `auto-fit`. Cierra con un CTA "Ver todos los artículos" hacia `/blog`. El orden lo decide la API (más reciente primero). Los estados `loading` / `error` / lista vacía usan `.latest-works__state`. El `BlogCard` acepta `variant="featured"`; sus estilos viven en `blogCard.css` (+ `blogCard.mobile.css`) y no afectan al listado del blog.
 - **Props**: `type XProps = {...}` en el mismo archivo, componente tipado como `React.FC<XProps>` con desestructuración en varias líneas.
 - **Enums**: patrón `export const X = { ... } as const` + `export type X = typeof X[keyof typeof X]` (ver `Orientation`).
 - **Estilos responsive**: CSS de escritorio + archivo `.mobile.css` con `@media (max-width: 768px)` (única excepción: modal a 600px). No usar breakpoints distintos sin motivo.
@@ -182,7 +182,7 @@ Cosas a tener en cuenta antes de tocar según qué zona:
 - `index.html` conserva URLs antiguas `/assets/...` en `preload`, `og:image`, `twitter:image` y favicon, mientras los medios viven en el CDN; el favicon probablemente esté roto (en `public/assets` solo hay fuentes).
 - `LazyVideo` usa `preload='false'`, valor no válido (debería ser `preload="none"`).
 - Typo `'Carmorant Garamond'` en `service.css` (cae a serif genérico); el nombre correcto es `'Cormorant Garamond'`.
-- La cuarta tarjeta de "Últimos trabajos" usa provisionalmente la obra **Sacerdotisa** (imagen de la galería) como propuesta de contenido; confirmar o reemplazar por el cuarto trabajo real en `publishedWorks.ts`.
+- Tras pasar "Últimos trabajos" a artículos del blog, `home/latestWorks/workCard/` y `models/publishedWorks.ts` (más `utils/video.ts`, que solo usaba `WorkCard`) quedaron sin uso; se conservan por si se quiere recuperar la parrilla de obras o borrarlos cuando se confirme.
 - Hay clases globales duplicadas/colisionables: `.main-title`, `.section-title` en `common.css` y `gallery.css`; `.service-image` en `service.css` y `serviceDetail.css`. Revisar la cascada antes de redefinir.
 - Varios componentes manipulan `document.body.style.overflow`; al añadir modales, restaurar siempre el overflow en el cleanup.
 - `getImagePath` no valida que `VITE_ASSETS_BUCKET` exista: sin la variable las rutas quedan como `undefined/...`.

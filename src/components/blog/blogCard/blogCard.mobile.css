@@ -1,0 +1,35 @@
+@media (max-width: 768px) {
+  .blog-card--featured {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .blog-card--featured .blog-card__media {
+    height: auto;
+    aspect-ratio: 4 / 5;
+  }
+
+  .blog-card--featured .blog-card__info {
+    gap: 16px;
+    padding: 24px 24px 28px;
+  }
+
+  .blog-card--featured .blog-card__title {
+    font-size: 34px;
+  }
+
+  .blog-card--featured .blog-card__excerpt {
+    -webkit-line-clamp: 4;
+  }
+
+  .blog-card--featured .blog-card__action {
+    align-self: stretch;
+    justify-content: center;
+    padding: 12px 24px;
+  }
+
+  .blog-card--featured .blog-card__badge {
+    top: 16px;
+    left: 16px;
+  }
+}

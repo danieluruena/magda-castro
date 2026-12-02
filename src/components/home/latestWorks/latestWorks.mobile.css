@@ -29,4 +29,8 @@
     grid-template-columns: 1fr;
     gap: 24px;
   }
+
+  .latest-works__more {
+    margin-top: 40px;
+  }
 }

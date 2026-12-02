@@ -52,6 +52,25 @@
   margin: 0 auto 32px;
 }
 
+.latest-works__state {
+  margin: 40px auto;
+  text-align: center;
+  font-family: 'Raleway', sans-serif;
+  font-size: 16px;
+  font-weight: 300;
+  color: rgba(215, 163, 110, 0.85);
+}
+
+.latest-works__more {
+  display: flex;
+  justify-content: center;
+  margin-top: 56px;
+}
+
+.latest-works__more .main-btn {
+  margin-top: 0;
+}
+
 .latest-works__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));

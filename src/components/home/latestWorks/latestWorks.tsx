@@ -1,15 +1,16 @@
 import React from 'react'
+import { NavLink } from 'react-router-dom'
 import { useScrollAnimation } from '../../../hooks/useScrollAnimation'
-import { publishedWorks } from '../../../models/publishedWorks'
+import { useLatestBlogArticles } from '../../../hooks/useLatestBlogArticles'
 import { getImagePath } from '../../../utils/getBasePath'
-import { WorkCard } from './workCard/workCard'
+import { BlogCard } from '../../blog/blogCard/blogCard'
 import './latestWorks.css'
 import './latestWorks.mobile.css'
 
 export const LatestWorks: React.FC = () => {
-  useScrollAnimation()
+  const { articles, status } = useLatestBlogArticles(4)
+  useScrollAnimation(status)
   const latestWorksStyle = { backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url('${getImagePath('fondo_oscuro.webp')}')` }
-  const [featuredWork, ...otherWorks] = publishedWorks.slice(0, 4)
 
   return (
     <section className="latest-works" style={latestWorksStyle}>
@@ -18,23 +19,41 @@ export const LatestWorks: React.FC = () => {
           <span className="latest-works__eyebrow-line" aria-hidden="true" />
           Publicaciones recientes
         </p>
-        <h2 className="section-title fade-in">Últimos trabajos</h2>
+        <h2 className="section-title fade-in">Últimos artículos</h2>
         <p className="section-description fade-in">
-          Performance, personajes y colaboraciones que dan forma a lo macabro y lo psicológico.
+          Textos sobre la obra, el proceso y aquello que queda cuando la pieza está terminada.
         </p>
       </div>
 
-      {featuredWork && (
-        <div className="latest-works__featured">
-          <WorkCard work={featuredWork} variant="featured" />
-        </div>
+      {status === 'loading' && <p className="latest-works__state">Cargando artículos...</p>}
+
+      {status === 'error' && (
+        <p className="latest-works__state" role="alert">No se pudieron cargar los artículos. Inténtalo de nuevo más tarde.</p>
       )}
 
-      <div className="latest-works__grid">
-        {otherWorks.map((work) => (
-          <WorkCard key={work.title} work={work} />
-        ))}
-      </div>
+      {status === 'ready' && articles.length === 0 && (
+        <p className="latest-works__state">Todavía no hay textos publicados.</p>
+      )}
+
+      {status === 'ready' && articles.length > 0 && (
+        <>
+          <div className="latest-works__featured">
+            <BlogCard article={articles[0]} variant="featured" />
+          </div>
+
+          {articles.length > 1 && (
+            <div className="latest-works__grid">
+              {articles.slice(1).map((article) => (
+                <BlogCard key={article.id} article={article} />
+              ))}
+            </div>
+          )}
+
+          <div className="latest-works__more">
+            <NavLink to="/blog" className="main-btn">Ver todos los artículos</NavLink>
+          </div>
+        </>
+      )}
     </section>
   )
 }
